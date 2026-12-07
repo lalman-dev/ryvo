@@ -12,6 +12,8 @@ export interface IBooking {
   paymentStatus: "pending" | "paid" | "failed";
   stripeSessionId?: string;
   pickupLocation: string;
+  /** End of the unpaid hold on the dates. Absent on legacy bookings. */
+  expiresAt?: Date;
   createdAt: Date;
 }
 
@@ -35,8 +37,11 @@ const BookingSchema = new Schema<IBooking>(
     },
     stripeSessionId: { type: String },
     pickupLocation: { type: String, required: true },
+    expiresAt: { type: Date },
   },
   { timestamps: true },
 );
+
+BookingSchema.index({ vehicleId: 1, startDate: 1, endDate: 1 });
 
 export const Booking = models.Booking || model("Booking", BookingSchema);
