@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import {
   SlidersHorizontal,
   Car,
@@ -21,15 +22,15 @@ interface FiltersProps {
 }
 
 const CATEGORIES = [
-  { key: "all", label: "All", icon: <Sparkles size={13} /> },
-  { key: "sedan", label: "Sedan", icon: <Car size={13} /> },
-  { key: "suv", label: "SUV", icon: <CarFront size={13} /> },
-  { key: "hatchback", label: "Hatchback", icon: <Car size={13} /> },
-  { key: "luxury", label: "Luxury", icon: <Sparkles size={13} /> },
-  { key: "van", label: "Van", icon: <Van size={13} /> },
-  { key: "truck", label: "Truck", icon: <Truck size={13} /> },
-  { key: "bike", label: "Bike", icon: <Bike size={13} /> },
-];
+  { key: "all", icon: <Sparkles size={13} /> },
+  { key: "sedan", icon: <Car size={13} /> },
+  { key: "suv", icon: <CarFront size={13} /> },
+  { key: "hatchback", icon: <Car size={13} /> },
+  { key: "luxury", icon: <Sparkles size={13} /> },
+  { key: "van", icon: <Van size={13} /> },
+  { key: "truck", icon: <Truck size={13} /> },
+  { key: "bike", icon: <Bike size={13} /> },
+] as const;
 
 const TYPE_ACCENT: Record<string, string> = {
   all: "#6366F1",
@@ -43,6 +44,7 @@ const TYPE_ACCENT: Record<string, string> = {
 };
 
 export default function VehicleFilters({ onFilterChange }: FiltersProps) {
+  const { t } = useI18n();
   const [activeType, setActiveType] = useState("all");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -113,7 +115,7 @@ export default function VehicleFilters({ onFilterChange }: FiltersProps) {
               }}
             >
               {cat.icon}
-              {cat.label}
+              {t.vehicles.filters[cat.key]}
             </button>
           );
         })}
@@ -143,7 +145,7 @@ export default function VehicleFilters({ onFilterChange }: FiltersProps) {
           }}
         >
           <SlidersHorizontal size={13} style={{ color: "var(--accent)" }} />
-          Price
+          {t.vehicles.filters.price}
         </div>
         <div
           style={{
@@ -163,12 +165,12 @@ export default function VehicleFilters({ onFilterChange }: FiltersProps) {
           {[
             {
               key: "minPrice" as const,
-              placeholder: "Min AED",
+              placeholder: t.vehicles.filters.minPrice,
               value: minPrice,
             },
             {
               key: "maxPrice" as const,
-              placeholder: "Max AED",
+              placeholder: t.vehicles.filters.maxPrice,
               value: maxPrice,
             },
           ].map((field) => (

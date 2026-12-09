@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -43,6 +44,17 @@ const labelStyle = {
 
 export default function VehicleDetailClient({ vehicle }: Props) {
   const router = useRouter();
+  const { t, dir } = useI18n();
+  const detail = t.vehicleDetail;
+  const vehicleType =
+    t.vehicles.types[vehicle.type.toLowerCase() as keyof typeof t.vehicles.types] ??
+    vehicle.type;
+  const transmission =
+    t.vehicles.specs[vehicle.transmission.toLowerCase() as keyof typeof t.vehicles.specs] ??
+    vehicle.transmission;
+  const fuel =
+    t.vehicles.specs[vehicle.fuel.toLowerCase() as keyof typeof t.vehicles.specs] ??
+    vehicle.fuel;
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [pickupLocation, setPickupLocation] = useState("");
@@ -66,11 +78,11 @@ export default function VehicleDetailClient({ vehicle }: Props) {
 
   const handleBooking = async () => {
     if (!startDate || !endDate || !pickupLocation) {
-      setError("Please fill in all fields.");
+      setError(detail.errors.required);
       return;
     }
     if (new Date(endDate) <= new Date(startDate)) {
-      setError("End date must be after start date.");
+      setError(detail.errors.dateOrder);
       return;
     }
     setError("");
@@ -94,7 +106,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
           router.push("/login");
           return;
         }
-        throw new Error(data.error || "Booking failed");
+        throw new Error(data.error || detail.errors.bookingFailed);
       }
 
       const checkoutRes = await fetch("/api/checkout", {
@@ -104,11 +116,20 @@ export default function VehicleDetailClient({ vehicle }: Props) {
       });
       const checkoutData = await checkoutRes.json();
       if (!checkoutRes.ok || !checkoutData.url) {
-        throw new Error(checkoutData.error || "Could not start payment");
+        throw new Error(checkoutData.error || detail.errors.paymentFailed);
       }
       window.location.href = checkoutData.url;
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      const message = err instanceof Error ? err.message : "";
+      setError(
+        message === "Booking failed"
+          ? detail.errors.bookingFailed
+          : message === "Could not start payment"
+            ? detail.errors.paymentFailed
+            : message === "Something went wrong."
+              ? detail.errors.generic
+              : message || detail.errors.generic,
+      );
     } finally {
       setLoading(false);
     }
@@ -116,8 +137,10 @@ export default function VehicleDetailClient({ vehicle }: Props) {
 
   return (
     <main
+      dir={dir}
       style={{
         minHeight: "100vh",
+        direction: dir,
         backgroundColor: "var(--bg-primary)",
         color: "var(--text-primary)",
       }}
@@ -164,8 +187,11 @@ export default function VehicleDetailClient({ vehicle }: Props) {
               e.currentTarget.style.color = "var(--text-muted)";
             }}
           >
-            <ArrowLeft size={14} />
-            Fleet
+            <ArrowLeft
+              size={14}
+              style={dir === "rtl" ? { transform: "rotate(180deg)" } : undefined}
+            />
+            {detail.fleet}
           </button>
           <span style={{ color: "var(--border-secondary)" }}>›</span>
           <span
@@ -234,7 +260,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                     textTransform: "capitalize",
                   }}
                 >
-                  {vehicle.type}
+                  {vehicleType}
                 </span>
               </div>
             </div>
@@ -287,7 +313,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                   AED {vehicle.pricePerDay}
                 </div>
                 <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-                  /day
+                  {detail.perDay}
                 </div>
               </div>
             </div>
@@ -304,18 +330,18 @@ export default function VehicleDetailClient({ vehicle }: Props) {
               {[
                 {
                   icon: <Users size={16} />,
-                  label: "Seats",
+                  label: detail.seats,
                   value: vehicle.seats,
                 },
                 {
                   icon: <Settings size={16} />,
-                  label: "Transmission",
-                  value: vehicle.transmission,
+                  label: detail.transmission,
+                  value: transmission,
                 },
                 {
                   icon: <Fuel size={16} />,
-                  label: "Fuel",
-                  value: vehicle.fuel,
+                  label: detail.fuel,
+                  value: fuel,
                 },
               ].map((spec) => (
                 <div
@@ -373,7 +399,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                   letterSpacing: "0.05em",
                 }}
               >
-                Features
+                {detail.features}
               </h3>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                 {vehicle.features.map((f) => (
@@ -422,7 +448,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                   marginBottom: "24px",
                 }}
               >
-                Book this vehicle
+                {detail.bookTitle}
               </h2>
 
               <div
@@ -436,7 +462,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                 {/* Start date */}
                 <div>
                   <label style={labelStyle}>
-                    <Calendar size={12} /> Pickup Date
+                    <Calendar size={12} /> {detail.pickupDate}
                   </label>
                   <input
                     type="date"
@@ -456,7 +482,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                 {/* End date */}
                 <div>
                   <label style={labelStyle}>
-                    <Calendar size={12} /> Return Date
+                    <Calendar size={12} /> {detail.returnDate}
                   </label>
                   <input
                     type="date"
@@ -476,7 +502,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                 {/* Pickup location */}
                 <div>
                   <label style={labelStyle}>
-                    <MapPin size={12} /> Pickup Location
+                    <MapPin size={12} /> {detail.pickupLocation}
                   </label>
                   <select
                     value={pickupLocation}
@@ -489,13 +515,13 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                       (e.target.style.borderColor = "var(--border-primary)")
                     }
                   >
-                    <option value="">Select location</option>
-                    <option>Dubai International Airport</option>
-                    <option>Abu Dhabi Airport</option>
-                    <option>Downtown Dubai</option>
-                    <option>Dubai Marina</option>
-                    <option>Abu Dhabi City Centre</option>
-                    <option>Sharjah</option>
+                    <option value="">{detail.selectLocation}</option>
+                    <option value="Dubai International Airport">{detail.locations.dubaiAirport}</option>
+                    <option value="Abu Dhabi Airport">{detail.locations.abuDhabiAirport}</option>
+                    <option value="Downtown Dubai">{detail.locations.downtownDubai}</option>
+                    <option value="Dubai Marina">{detail.locations.dubaiMarina}</option>
+                    <option value="Abu Dhabi City Centre">{detail.locations.abuDhabiCity}</option>
+                    <option value="Sharjah">{detail.locations.sharjah}</option>
                   </select>
                 </div>
               </div>
@@ -523,8 +549,10 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                     }}
                   >
                     <span>
-                      AED {vehicle.pricePerDay} × {totalDays} day
-                      {totalDays > 1 ? "s" : ""}
+                      <span dir="ltr">
+                        AED {vehicle.pricePerDay} × {totalDays}{" "}
+                        {totalDays > 1 ? detail.days : detail.day}
+                      </span>
                     </span>
                     <span>AED {totalPrice}</span>
                   </div>
@@ -539,7 +567,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                       color: "var(--text-primary)",
                     }}
                   >
-                    <span>Total</span>
+                    <span>{detail.total}</span>
                     <span style={{ color: "var(--accent)" }}>
                       AED {totalPrice}
                     </span>
@@ -592,7 +620,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                     e.currentTarget.style.backgroundColor = "var(--accent)";
                 }}
               >
-                {loading ? "Redirecting to payment..." : "Book & Pay"}
+                {loading ? detail.redirecting : detail.bookAndPay}
               </button>
 
               <p
@@ -603,7 +631,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                   marginTop: "12px",
                 }}
               >
-                You&apos;ll be redirected to Stripe to complete payment
+                {detail.stripeNotice}
               </p>
             </div>
           </motion.div>

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Users, Fuel, Settings, ArrowRight } from "lucide-react";
 import { Vehicle } from "@/types";
+import { useI18n } from "@/i18n/I18nProvider";
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -22,6 +23,7 @@ const TYPE_COLORS: Record<string, string> = {
 };
 
 export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
+  const { t } = useI18n();
   const accentColor = TYPE_COLORS[vehicle.type] || "var(--accent)";
 
   return (
@@ -64,7 +66,7 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
           }}
         />
         {/* Type badge */}
-        <div style={{ position: "absolute", top: "12px", left: "12px" }}>
+        <div style={{ position: "absolute", top: "12px", insetInlineStart: "12px" }}>
           <span
             style={{
               fontSize: "11px",
@@ -77,11 +79,11 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
               letterSpacing: "0.03em",
             }}
           >
-            {vehicle.type}
+            {t.vehicles.types[vehicle.type]}
           </span>
         </div>
         {/* Price overlay on image */}
-        <div style={{ position: "absolute", bottom: "12px", right: "12px" }}>
+        <div style={{ position: "absolute", bottom: "12px", insetInlineEnd: "12px" }}>
           <span
             style={{
               fontSize: "14px",
@@ -95,7 +97,7 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
           >
             AED {vehicle.pricePerDay}
             <span style={{ fontSize: "11px", fontWeight: 400, opacity: 0.8 }}>
-              /day
+              {t.vehicles.perDay}
             </span>
           </span>
         </div>
@@ -144,9 +146,9 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
           }}
         >
           {[
-            { icon: <Users size={12} />, label: `${vehicle.seats} seats` },
-            { icon: <Settings size={12} />, label: vehicle.transmission },
-            { icon: <Fuel size={12} />, label: vehicle.fuel },
+            { icon: <Users size={12} />, label: `${vehicle.seats} ${t.vehicles.specs.seats}` },
+            { icon: <Settings size={12} />, label: t.vehicles.specs[vehicle.transmission] },
+            { icon: <Fuel size={12} />, label: t.vehicles.specs[vehicle.fuel] },
           ].map((spec) => (
             <span
               key={spec.label}
@@ -232,7 +234,7 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
             (e.currentTarget.style.backgroundColor = "var(--accent)")
           }
         >
-          Book Now <ArrowRight size={14} />
+          {t.vehicles.bookNow} <ArrowRight className="rtl-flip" size={14} />
         </Link>
       </div>
     </motion.div>

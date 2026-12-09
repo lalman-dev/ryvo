@@ -6,6 +6,7 @@ import VehicleFilters from "@/components/vehicles/VehicleFilters";
 import PageTransition from "@/components/ui/PageTransition";
 import { Vehicle } from "@/types";
 import { Car } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 
 interface Filters {
   type: string;
@@ -14,6 +15,7 @@ interface Filters {
 }
 
 export default function VehiclesPage() {
+  const { t } = useI18n();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<Filters>({
@@ -69,12 +71,12 @@ export default function VehiclesPage() {
                 letterSpacing: "-0.02em",
               }}
             >
-              Our Fleet
+              {t.vehicles.title}
             </h1>
             <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>
               {loading
-                ? "Loading vehicles..."
-                : `${vehicles.length} vehicle${vehicles.length !== 1 ? "s" : ""} available`}
+                ? t.vehicles.loading
+                : `${vehicles.length} ${t.vehicles.available}`}
             </p>
           </div>
 
@@ -127,10 +129,10 @@ export default function VehiclesPage() {
                   marginBottom: "6px",
                 }}
               >
-                No vehicles match your filters
+                {t.vehicles.emptyTitle}
               </p>
               <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>
-                Try adjusting the type or price range
+                {t.vehicles.emptyDescription}
               </p>
             </div>
           ) : (
