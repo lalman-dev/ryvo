@@ -15,7 +15,7 @@ export default function ThemeToggle() {
 
   if (!mounted)
     return (
-      <div className="w-9 h-9 rounded-xl bg-(--bg-tertiary) animate-pulse" />
+      <div className="w-9 h-9 rounded-lg bg-(--bg-tertiary) animate-pulse" />
     );
 
   const isDark = theme === "dark";
@@ -23,7 +23,7 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="relative w-9 h-9 rounded-xl flex items-center justify-center border border-var(--border-primary) bg-(--bg-secondary) hover:border-(--border-secondary) hover:bg-(--bg-tertiary) transition-all"
+      className="relative w-9 h-9 rounded-lg flex items-center justify-center border border-(--border-primary) bg-(--bg-secondary) hover:border-(--border-secondary) hover:bg-(--bg-tertiary) transition-all"
       aria-label="Toggle theme"
     >
       <AnimatePresence mode="wait">
