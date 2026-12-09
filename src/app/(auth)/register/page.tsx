@@ -96,6 +96,7 @@ export default function RegisterPage() {
 
   return (
     <main
+      className="auth-shell"
       style={{
         minHeight: "100vh",
         backgroundColor: "var(--bg-primary)",
@@ -114,6 +115,7 @@ export default function RegisterPage() {
         {/* Logo */}
         <div style={{ textAlign: "center", marginBottom: "32px" }}>
           <div
+            className="auth-logo"
             style={{
               fontSize: "28px",
               fontWeight: 800,
@@ -137,6 +139,7 @@ export default function RegisterPage() {
 
         {/* Card */}
         <div
+          className="auth-card"
           style={{
             backgroundColor: "var(--bg-secondary)",
             border: "1px solid var(--border-primary)",

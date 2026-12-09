@@ -83,6 +83,7 @@ export default function BookingsContent() {
 
   return (
     <main
+      className="bookings-page"
       style={{
         minHeight: "100vh",
         backgroundColor: "var(--bg-primary)",
@@ -259,6 +260,7 @@ export default function BookingsContent() {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.07 }}
+                  className="booking-card"
                   style={{
                     backgroundColor: "var(--bg-secondary)",
                     border: "1px solid var(--border-primary)",

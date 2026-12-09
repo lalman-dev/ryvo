@@ -51,18 +51,18 @@ export default function VehiclesPage() {
   return (
     <PageTransition>
       <main
+        className="fleet-page"
         style={{
           minHeight: "100vh",
           backgroundColor: "var(--bg-primary)",
           color: "var(--text-primary)",
         }}
       >
-        <div
-          style={{ maxWidth: "1280px", margin: "0 auto", padding: "48px 24px" }}
-        >
+        <div className="fleet-container" style={{ maxWidth: "1280px", margin: "0 auto", padding: "48px 24px" }}>
           {/* Page header */}
           <div style={{ marginBottom: "32px" }}>
             <h1
+              className="fleet-heading"
               style={{
                 fontSize: "clamp(24px, 4vw, 32px)",
                 fontWeight: 800,
@@ -73,7 +73,7 @@ export default function VehiclesPage() {
             >
               {t.vehicles.title}
             </h1>
-            <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>
+            <p className="fleet-subheading" style={{ color: "var(--text-muted)", fontSize: "14px" }}>
               {loading
                 ? t.vehicles.loading
                 : `${vehicles.length} ${t.vehicles.available}`}
@@ -131,7 +131,7 @@ export default function VehiclesPage() {
               >
                 {t.vehicles.emptyTitle}
               </p>
-              <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>
+              <p className="fleet-subheading" style={{ color: "var(--text-muted)", fontSize: "14px" }}>
                 {t.vehicles.emptyDescription}
               </p>
             </div>

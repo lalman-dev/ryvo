@@ -25,6 +25,7 @@ export default async function BookingSuccessPage({ params }: Props) {
 
   return (
     <main
+      className="auth-shell"
       style={{
         minHeight: "70vh",
         display: "flex",
@@ -36,6 +37,7 @@ export default async function BookingSuccessPage({ params }: Props) {
       }}
     >
       <div
+        className="auth-card"
         style={{
           maxWidth: "420px",
           width: "100%",

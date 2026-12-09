@@ -13,13 +13,8 @@ interface VehicleCardProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  sedan: "#6366F1",
-  suv: "#0EA5E9",
-  hatchback: "#10B981",
-  luxury: "#F59E0B",
-  van: "#8B5CF6",
-  truck: "#EF4444",
-  bike: "#F97316",
+  sedan: "var(--accent)", suv: "var(--accent)", hatchback: "var(--accent)",
+  luxury: "var(--accent)", van: "var(--accent)", truck: "var(--accent)", bike: "var(--accent)",
 };
 
 export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
@@ -32,6 +27,7 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: index * 0.06 }}
+      className="vehicle-card"
       style={{
         backgroundColor: "var(--bg-secondary)",
         border: "1px solid var(--border-primary)",
@@ -44,6 +40,7 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
     >
       {/* Image */}
       <div
+        className="vehicle-card-image"
         style={{
           position: "relative",
           height: "200px",
@@ -105,9 +102,10 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
       </div>
 
       {/* Content */}
-      <div style={{ padding: "18px 20px 20px" }}>
+      <div className="vehicle-card-content" style={{ padding: "18px 20px 20px" }}>
         {/* Name */}
         <h3
+          className="vehicle-card-title"
           style={{
             fontWeight: 700,
             fontSize: "17px",
@@ -121,6 +119,7 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
 
         {/* Description */}
         <p
+          className="vehicle-card-description"
           style={{
             color: "var(--text-muted)",
             fontSize: "13px",
@@ -137,6 +136,7 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
 
         {/* Specs row */}
         <div
+          className="vehicle-card-specs"
           style={{
             display: "flex",
             alignItems: "center",
@@ -213,6 +213,7 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
         {/* CTA */}
         <Link
           href={`/vehicles/${vehicle._id}`}
+          className="vehicle-card-cta"
           style={{
             display: "flex",
             alignItems: "center",

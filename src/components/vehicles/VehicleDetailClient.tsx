@@ -138,6 +138,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
 
   return (
     <main
+      className="detail-page"
       dir={dir}
       style={{
         minHeight: "100vh",
@@ -211,6 +212,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
         style={{ maxWidth: "1280px", margin: "0 auto", padding: "48px 24px" }}
       >
         <div
+          className="detail-layout"
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 420px",
@@ -226,6 +228,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
           >
             {/* Image */}
             <div
+              className="detail-hero-image"
               style={{
                 position: "relative",
                 height: "320px",
@@ -277,6 +280,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
             >
               <div style={{ flex: 1 }}>
                 <h1
+                  className="detail-title"
                   style={{
                     fontSize: "32px",
                     fontWeight: 800,
@@ -347,6 +351,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
               ].map((spec) => (
                 <div
                   key={spec.label}
+                  className="detail-spec-card"
                   style={{
                     backgroundColor: "var(--bg-secondary)",
                     border: "1px solid var(--border-primary)",
@@ -431,6 +436,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
             initial={{ opacity: 0, x: 24 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.4, delay: 0.1 }}
+            className="detail-booking-card"
             style={{ position: "sticky", top: "80px" }}
           >
             <div
