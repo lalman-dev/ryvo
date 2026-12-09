@@ -68,21 +68,31 @@ export default function LoginPage() {
 
   return (
     <main
-      className="auth-shell"
+      className="auth-shell auth-layout"
       style={{
         minHeight: "100vh",
         backgroundColor: "var(--bg-primary)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "24px",
+        padding: "clamp(20px, 4vw, 56px)",
       }}
     >
+      <section className="auth-brand-panel" aria-label="Ryvo premium experience">
+        <div className="auth-brand-overlay" />
+        <div className="auth-brand-content">
+          <span className="auth-brand-eyebrow">THE RYVO COLLECTION</span>
+          <p className="auth-brand-headline">Every journey deserves <em>a better drive.</em></p>
+          <span className="auth-brand-rule" />
+          <span className="auth-brand-caption">Discover a more considered way to move.</span>
+        </div>
+        <span className="auth-brand-wordmark">ryvo<span>.</span></span>
+      </section>
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        style={{ width: "100%", maxWidth: "420px" }}
+        style={{ width: "100%", maxWidth: "500px" }}
       >
         {/* Logo */}
         <div style={{ textAlign: "center", marginBottom: "32px" }}>

@@ -228,7 +228,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
           >
             {/* Image */}
             <div
-              className="detail-hero-image"
+              className="detail-hero-image detail-gallery-main"
               style={{
                 position: "relative",
                 height: "320px",
@@ -269,8 +269,13 @@ export default function VehicleDetailClient({ vehicle }: Props) {
               </div>
             </div>
 
+            <div className="detail-gallery-caption">
+              <span className="detail-gallery-index">RYVO / VEHICLE COLLECTION</span>
+              <span className="detail-gallery-note">A considered drive, from every angle.</span>
+            </div>
+
             {/* Name + price */}
-            <div
+            <div className="detail-heading-row"
               style={{
                 display: "flex",
                 alignItems: "flex-start",
@@ -325,6 +330,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
 
             {/* Specs */}
             <div
+              className="detail-spec-grid"
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(3, 1fr)",
@@ -394,7 +400,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
             </div>
 
             {/* Features */}
-            <div>
+            <div className="detail-features-section">
               <h3
                 style={{
                   fontSize: "13px",
@@ -439,7 +445,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
             className="detail-booking-card"
             style={{ position: "sticky", top: "80px" }}
           >
-            <div
+            <div className="detail-booking-inner"
               style={{
                 backgroundColor: "var(--bg-secondary)",
                 border: "1px solid var(--border-primary)",
@@ -447,6 +453,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                 padding: "28px",
               }}
             >
+              <div className="booking-card-kicker">YOUR RYVO EXPERIENCE</div>
               <h2
                 style={{
                   fontSize: "20px",
@@ -630,15 +637,8 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                 {loading ? detail.redirecting : detail.bookAndPay}
               </button>
 
-              <p
-                style={{
-                  fontSize: "12px",
-                  color: "var(--text-muted)",
-                  textAlign: "center",
-                  marginTop: "12px",
-                }}
-              >
-                {detail.stripeNotice}
+              <p className="booking-secure-note">
+                <CheckCircle size={13} /> {detail.stripeNotice}
               </p>
             </div>
           </motion.div>
