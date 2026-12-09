@@ -1,44 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import {
-  Calendar,
+  ArrowUpRight,
+  CalendarDays,
+  CarFront,
+  CheckCircle2,
+  Clock3,
   MapPin,
-  CheckCircle,
-  Clock,
+  ShieldCheck,
   XCircle,
-  Car,
 } from "lucide-react";
 import { Booking } from "@/types";
 import { useI18n } from "@/i18n/I18nProvider";
 
 const STATUS_CONFIG = {
-  confirmed: {
-    icon: <CheckCircle size={13} />,
-    color: "#22C55E",
-    bg: "rgba(34,197,94,0.08)",
-    border: "rgba(34,197,94,0.2)",
-  },
-  pending: {
-    icon: <Clock size={13} />,
-    color: "#FBBF24",
-    bg: "rgba(251,191,36,0.08)",
-    border: "rgba(251,191,36,0.2)",
-  },
-  cancelled: {
-    icon: <XCircle size={13} />,
-    color: "#F87171",
-    bg: "rgba(248,113,113,0.08)",
-    border: "rgba(248,113,113,0.2)",
-  },
-};
+  confirmed: { icon: CheckCircle2, tone: "confirmed" },
+  pending: { icon: Clock3, tone: "pending" },
+  cancelled: { icon: XCircle, tone: "cancelled" },
+} as const;
 
 export default function BookingsContent() {
-  const { t, locale } = useI18n();
+  const { t, locale, dir } = useI18n();
   const copy = t.bookings;
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const success = searchParams.get("success");
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const pickupLocations: Record<string, string> = {
     "Dubai International Airport": t.vehicleDetail.locations.dubaiAirport,
     "Abu Dhabi Airport": t.vehicleDetail.locations.abuDhabiAirport,
@@ -47,15 +41,9 @@ export default function BookingsContent() {
     "Abu Dhabi City Centre": t.vehicleDetail.locations.abuDhabiCity,
     Sharjah: t.vehicleDetail.locations.sharjah,
   };
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const success = searchParams.get("success");
-
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
     async function fetchBookings() {
       try {
         const res = await fetch("/api/bookings");
@@ -63,363 +51,190 @@ export default function BookingsContent() {
           router.push("/login");
           return;
         }
+        if (!res.ok) throw new Error("booking_load_failed");
         const data = await res.json();
-        setBookings(data.bookings || []);
+        if (active) setBookings(data.bookings || []);
       } catch {
-        setError(copy.loadError);
+        if (active) setError(copy.loadError);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     fetchBookings();
+    return () => {
+      active = false;
+    };
   }, [router, copy.loadError]);
 
+  const counts = useMemo(
+    () => ({
+      total: bookings.length,
+      confirmed: bookings.filter((booking) => booking.status === "confirmed").length,
+      pending: bookings.filter((booking) => booking.status === "pending").length,
+    }),
+    [bookings],
+  );
+
   const formatDate = (dateStr: string) =>
-    new Date(dateStr).toLocaleDateString(locale === "ar" ? "ar-AE-u-nu-latn" : "en-AE", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
+    new Date(dateStr).toLocaleDateString(
+      locale === "ar" ? "ar-AE-u-nu-latn" : "en-AE",
+      { day: "numeric", month: "short", year: "numeric" },
+    );
 
   return (
-    <main
-      className="bookings-page"
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "var(--bg-primary)",
-        color: "var(--text-primary)",
-      }}
-    >
-      <div
-        style={{ maxWidth: "800px", margin: "0 auto", padding: "48px 24px" }}
-      >
-        {/* Success banner */}
+    <main className="bookings-page" dir={dir}>
+      <div className="bookings-shell">
+        <header className="bookings-heading">
+          <div>
+            <p className="bookings-eyebrow">{copy.eyebrow}</p>
+            <h1>{copy.title}</h1>
+            <p className="bookings-intro">{copy.subtitle}</p>
+          </div>
+          <button className="bookings-browse-link" onClick={() => router.push("/vehicles")}>
+            {copy.exploreFleet}
+            <ArrowUpRight size={16} className="rtl-flip" />
+          </button>
+        </header>
+
         {success && (
           <motion.div
-            initial={{ opacity: 0, y: -12 }}
+            className="bookings-success-banner"
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              backgroundColor: "rgba(34,197,94,0.08)",
-              border: "1px solid rgba(34,197,94,0.2)",
-              borderRadius: "12px",
-              padding: "14px 18px",
-              marginBottom: "32px",
-            }}
           >
-            <CheckCircle
-              size={18}
-              style={{ color: "#22C55E", flexShrink: 0 }}
-            />
+            <CheckCircle2 size={20} />
             <div>
-              <p
-                style={{ fontWeight: 600, fontSize: "14px", color: "#22C55E" }}
-              >
-                {copy.confirmedBanner}
-              </p>
-              <p
-                style={{
-                  fontSize: "12px",
-                  color: "#22C55E",
-                  opacity: 0.8,
-                  marginTop: "2px",
-                }}
-              >
-                {copy.reservedMessage}
-              </p>
+              <strong>{copy.confirmedBanner}</strong>
+              <span>{copy.reservedMessage}</span>
             </div>
           </motion.div>
         )}
 
-        {/* Header */}
-        <div style={{ marginBottom: "32px" }}>
-          <h1
-            style={{
-              fontSize: "32px",
-              fontWeight: 800,
-              color: "var(--text-primary)",
-              marginBottom: "6px",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            {copy.title}
-          </h1>
-          <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>
-            {loading
-              ? copy.loading
-              : `${bookings.length} ${bookings.length === 1 ? copy.booking : copy.bookings}`}
-          </p>
+        <section className="booking-overview" aria-label={copy.overviewLabel}>
+          <div className="booking-overview-main">
+            <span>{copy.overviewLabel}</span>
+            <strong>{loading ? "—" : counts.total.toString().padStart(2, "0")}</strong>
+            <small>{copy.totalReservations}</small>
+          </div>
+          <div className="booking-overview-stat">
+            <span className="overview-dot confirmed-dot" />
+            <strong>{loading ? "—" : counts.confirmed}</strong>
+            <small>{copy.status.confirmed}</small>
+          </div>
+          <div className="booking-overview-stat">
+            <span className="overview-dot pending-dot" />
+            <strong>{loading ? "—" : counts.pending}</strong>
+            <small>{copy.status.pending}</small>
+          </div>
+          <div className="booking-overview-assurance">
+            <ShieldCheck size={19} />
+            <span>{copy.secureBooking}</span>
+          </div>
+        </section>
+
+        <div className="bookings-list-heading">
+          <div>
+            <p className="bookings-eyebrow">{copy.accountSection}</p>
+            <h2>{copy.reservationHistory}</h2>
+          </div>
+          {!loading && bookings.length > 0 && (
+            <span className="bookings-count">{bookings.length} {bookings.length === 1 ? copy.booking : copy.bookings}</span>
+          )}
         </div>
 
-        {/* Loading */}
         {loading ? (
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "12px" }}
-          >
-            {[...Array(3)].map((_, i) => (
-              <div
-                key={i}
-                style={{
-                  backgroundColor: "var(--bg-secondary)",
-                  border: "1px solid var(--border-primary)",
-                  borderRadius: "16px",
-                  height: "112px",
-                  animation: "pulse 2s cubic-bezier(0.4,0,0.6,1) infinite",
-                }}
-              />
-            ))}
+          <div className="bookings-loading-list" aria-label={copy.loading}>
+            {[0, 1, 2].map((item) => <div className="booking-skeleton" key={item} />)}
           </div>
         ) : error ? (
-          <div
-            style={{
-              textAlign: "center",
-              padding: "96px 24px",
-              color: "var(--error)",
-            }}
-          >
-            {error}
+          <div className="bookings-message bookings-error" role="alert">
+            <XCircle size={24} />
+            <strong>{error}</strong>
+            <button onClick={() => window.location.reload()}>{copy.tryAgain}</button>
           </div>
         ) : bookings.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "96px 24px" }}>
-            <div
-              style={{
-                width: "56px",
-                height: "56px",
-                borderRadius: "16px",
-                backgroundColor: "var(--bg-secondary)",
-                border: "1px solid var(--border-primary)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                margin: "0 auto 16px",
-              }}
-            >
-              <Car size={24} style={{ color: "var(--text-muted)" }} />
-            </div>
-            <p
-              style={{
-                fontWeight: 600,
-                color: "var(--text-primary)",
-                marginBottom: "6px",
-              }}
-            >
-              {copy.emptyTitle}
-            </p>
-            <p
-              style={{
-                fontSize: "14px",
-                color: "var(--text-muted)",
-                marginBottom: "24px",
-              }}
-            >
-              {copy.emptyDescription}
-            </p>
-            <button
-              onClick={() => router.push("/vehicles")}
-              style={{
-                backgroundColor: "var(--accent)",
-                color: "white",
-                fontWeight: 600,
-                fontSize: "14px",
-                padding: "11px 24px",
-                borderRadius: "10px",
-                border: "none",
-                cursor: "pointer",
-                transition: "background-color 0.2s",
-              }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.backgroundColor = "var(--accent-hover)")
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.backgroundColor = "var(--accent)")
-              }
-            >
-              {copy.browseVehicles}
+          <motion.div className="bookings-empty" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="bookings-empty-icon"><CarFront size={28} /></div>
+            <p className="bookings-eyebrow">{copy.emptyEyebrow}</p>
+            <h3>{copy.emptyTitle}</h3>
+            <p>{copy.emptyDescription}</p>
+            <button className="bookings-primary-button" onClick={() => router.push("/vehicles")}>
+              {copy.browseVehicles}<ArrowUpRight size={16} className="rtl-flip" />
             </button>
-          </div>
+          </motion.div>
         ) : (
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "12px" }}
-          >
-            {bookings.map((booking, i) => {
+          <div className="bookings-list">
+            {bookings.map((booking, index) => {
               const vehicle = booking.vehicleId as unknown as {
-                name: string;
-                image: string;
-                type: string;
+                _id?: string;
+                name?: string;
+                image?: string;
+                type?: string;
               };
-              const status = {
-                ...STATUS_CONFIG[booking.status],
-                label: copy.status[booking.status],
-              };
+              const status = STATUS_CONFIG[booking.status] ?? STATUS_CONFIG.pending;
+              const StatusIcon = status.icon;
+              const vehicleType = vehicle?.type
+                ? t.vehicles.types[vehicle.type as keyof typeof t.vehicles.types] || vehicle.type
+                : "";
 
               return (
-                <motion.div
+                <motion.article
                   key={booking._id}
-                  initial={{ opacity: 0, y: 16 }}
+                  className="booking-premium-card"
+                  initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.07 }}
-                  className="booking-card"
-                  style={{
-                    backgroundColor: "var(--bg-secondary)",
-                    border: "1px solid var(--border-primary)",
-                    borderRadius: "16px",
-                    overflow: "hidden",
-                    transition: "border-color 0.2s",
-                  }}
-                  onMouseEnter={(e) =>
-                    (e.currentTarget.style.borderColor =
-                      "var(--border-secondary)")
-                  }
-                  onMouseLeave={(e) =>
-                    (e.currentTarget.style.borderColor =
-                      "var(--border-primary)")
-                  }
+                  transition={{ delay: Math.min(index * 0.06, 0.3) }}
                 >
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "16px",
-                      padding: "18px 20px",
-                      alignItems: "center",
-                    }}
-                  >
-                    {/* Vehicle image */}
-                    <div
-                      style={{
-                        position: "relative",
-                        width: "96px",
-                        height: "68px",
-                        borderRadius: "10px",
-                        overflow: "hidden",
-                        backgroundColor: "var(--bg-tertiary)",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {vehicle?.image && (
-                        <Image
-                          src={vehicle.image}
-                          alt={vehicle.name}
-                          fill
-                          style={{ objectFit: "cover" }}
-                        />
+                  <div className="booking-card-visual">
+                    {vehicle?.image ? (
+                      <Image src={vehicle.image} alt={vehicle.name || copy.vehicleFallback} fill sizes="(max-width: 700px) 100vw, 280px" />
+                    ) : (
+                      <div className="booking-image-fallback"><CarFront size={36} /></div>
+                    )}
+                    <span className="booking-image-label">RYVO · {copy.reservation}</span>
+                  </div>
+
+                  <div className="booking-card-body">
+                    <div className="booking-card-topline">
+                      <div>
+                        <p className="booking-reference">{copy.reference} · {booking._id.slice(-7).toUpperCase()}</p>
+                        <h3>{vehicle?.name || copy.vehicleFallback}</h3>
+                        {vehicleType && <span className="booking-vehicle-type">{vehicleType}</span>}
+                      </div>
+                      <span className={`booking-status status-${status.tone}`}>
+                        <StatusIcon size={14} />{copy.status[booking.status]}
+                      </span>
+                    </div>
+
+                    <div className="booking-trip-details">
+                      <div className="booking-trip-item">
+                        <span className="booking-detail-icon"><CalendarDays size={15} /></span>
+                        <div><small>{copy.pickupDate}</small><strong>{formatDate(booking.startDate)}</strong></div>
+                      </div>
+                      <div className="booking-trip-item">
+                        <span className="booking-detail-icon"><CalendarDays size={15} /></span>
+                        <div><small>{copy.returnDate}</small><strong>{formatDate(booking.endDate)}</strong></div>
+                      </div>
+                      <div className="booking-trip-item booking-location-item">
+                        <span className="booking-detail-icon"><MapPin size={15} /></span>
+                        <div><small>{copy.pickupLocation}</small><strong>{pickupLocations[booking.pickupLocation] || booking.pickupLocation}</strong></div>
+                      </div>
+                    </div>
+
+                    <div className="booking-card-footer">
+                      <div className="booking-total">
+                        <small>{copy.totalPaidOrDue}</small>
+                        <strong><span>AED</span> {booking.totalPrice.toLocaleString("en-AE")}</strong>
+                        <em>{booking.totalDays} {booking.totalDays > 1 ? copy.days : copy.day}</em>
+                      </div>
+                      {vehicle?._id && (
+                        <button className="booking-view-vehicle" onClick={() => router.push(`/vehicles/${vehicle._id}`)}>
+                          {copy.viewVehicle}<ArrowUpRight size={15} className="rtl-flip" />
+                        </button>
                       )}
                     </div>
-
-                    {/* Details */}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "flex-start",
-                          justifyContent: "space-between",
-                          gap: "12px",
-                          marginBottom: "8px",
-                        }}
-                      >
-                        <div>
-                          <h3
-                            style={{
-                              fontWeight: 700,
-                              fontSize: "15px",
-                              color: "var(--text-primary)",
-                              marginBottom: "2px",
-                            }}
-                          >
-                            {vehicle?.name || copy.vehicleFallback}
-                          </h3>
-                          <span
-                            style={{
-                              fontSize: "12px",
-                              color: "var(--text-muted)",
-                              textTransform: "capitalize",
-                            }}
-                          >
-                            {vehicle?.type
-                              ? t.vehicles.types[vehicle.type as keyof typeof t.vehicles.types] || vehicle.type
-                              : ""}
-                          </span>
-                        </div>
-                        {/* Status badge */}
-                        <span
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "5px",
-                            fontSize: "12px",
-                            fontWeight: 600,
-                            color: status.color,
-                            backgroundColor: status.bg,
-                            border: `1px solid ${status.border}`,
-                            padding: "4px 10px",
-                            borderRadius: "9999px",
-                            flexShrink: 0,
-                          }}
-                        >
-                          {status.icon}
-                          {status.label}
-                        </span>
-                      </div>
-
-                      <div
-                        style={{
-                          display: "flex",
-                          flexWrap: "wrap",
-                          gap: "16px",
-                        }}
-                      >
-                        <span
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "5px",
-                            fontSize: "12px",
-                            color: "var(--text-muted)",
-                          }}
-                        >
-                          <Calendar size={12} />
-                          {formatDate(booking.startDate)} →{" "}
-                          {formatDate(booking.endDate)}
-                        </span>
-                        <span
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "5px",
-                            fontSize: "12px",
-                            color: "var(--text-muted)",
-                          }}
-                        >
-                          <MapPin size={12} />
-                          {pickupLocations[booking.pickupLocation] || booking.pickupLocation}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Price */}
-                    <div style={{ textAlign: "right", flexShrink: 0 }}>
-                      <div
-                        style={{
-                          fontWeight: 700,
-                          fontSize: "16px",
-                          color: "var(--accent)",
-                        }}
-                      >
-                        AED {booking.totalPrice}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: "12px",
-                          color: "var(--text-muted)",
-                          marginTop: "2px",
-                        }}
-                      >
-                        {booking.totalDays} {booking.totalDays > 1 ? copy.days : copy.day}
-                      </div>
-                    </div>
                   </div>
-                </motion.div>
+                </motion.article>
               );
             })}
           </div>
