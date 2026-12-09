@@ -347,3 +347,28 @@
     }
   }
 }
+
+/* ---- Arabic / RTL ---- */
+@layer base {
+  html[lang="ar"] body {
+    font-family: var(--font-arabic), var(--font-geist-sans), system-ui, sans-serif;
+    line-height: 1.7;
+  }
+  html[lang="ar"] * {
+    letter-spacing: 0 !important;
+  }
+  .nav-logo {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
+
+@layer components {
+  html[lang="ar"] .font-display {
+    font-family: var(--font-arabic), serif;
+    font-weight: 600;
+  }
+  [dir="rtl"] .rtl-flip {
+    transform: scaleX(-1);
+  }
+}

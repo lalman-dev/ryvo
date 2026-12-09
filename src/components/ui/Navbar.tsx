@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { Car, BookOpen, LogOut, LogIn } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useI18n } from "@/i18n/I18nProvider";
 
 function subscribeToScroll(onChange: () => void) {
   window.addEventListener("scroll", onChange, { passive: true });
@@ -17,6 +19,7 @@ const getServerScrolled = () => false;
 
 export default function Navbar() {
   const { data: session, status } = useSession();
+  const { t } = useI18n();
   const pathname = usePathname();
   const scrolled = useSyncExternalStore(
     subscribeToScroll,
@@ -28,9 +31,9 @@ export default function Navbar() {
     pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <nav className="nav-bar" data-scrolled={scrolled} aria-label="Primary">
+    <nav className="nav-bar" data-scrolled={scrolled} aria-label={t.nav.primary}>
       <div className="nav-inner">
-        <Link href="/" className="nav-logo font-display" aria-label="Ryvo home">
+        <Link href="/" className="nav-logo font-display" aria-label={t.nav.home}>
           ryvo<span>.</span>
         </Link>
 
@@ -38,27 +41,28 @@ export default function Navbar() {
           <Link
             href="/vehicles"
             className="nav-link"
-            aria-label="Vehicles"
+            aria-label={t.nav.vehicles}
             aria-current={isActive("/vehicles") ? "page" : undefined}
           >
             <Car size={14} aria-hidden="true" />
-            <span className="nav-label">Vehicles</span>
+            <span className="nav-label">{t.nav.vehicles}</span>
           </Link>
 
           {status === "authenticated" && (
             <Link
               href="/bookings"
               className="nav-link"
-              aria-label="My Bookings"
+              aria-label={t.nav.bookings}
               aria-current={isActive("/bookings") ? "page" : undefined}
             >
               <BookOpen size={14} aria-hidden="true" />
-              <span className="nav-label">My Bookings</span>
+              <span className="nav-label">{t.nav.bookings}</span>
             </Link>
           )}
 
           <span className="nav-divider" aria-hidden="true" />
 
+          <LanguageSwitcher />
           <ThemeToggle />
 
           {status === "loading" && <div className="nav-skeleton" />}
@@ -68,7 +72,7 @@ export default function Navbar() {
               {session.user.image && (
                 <Image
                   src={session.user.image}
-                  alt={session.user.name || "User"}
+                  alt={session.user.name || t.nav.user}
                   width={30}
                   height={30}
                   style={{
@@ -80,10 +84,10 @@ export default function Navbar() {
               <button
                 onClick={() => signOut({ callbackUrl: "/" })}
                 className="nav-link nav-link--quiet"
-                aria-label="Sign out"
+                aria-label={t.nav.signOut}
               >
-                <LogOut size={14} aria-hidden="true" />
-                <span className="nav-label">Sign out</span>
+                <LogOut size={14} aria-hidden="true" className="rtl-flip" />
+                <span className="nav-label">{t.nav.signOut}</span>
               </button>
             </div>
           )}
@@ -94,8 +98,8 @@ export default function Navbar() {
               className="btn-primary"
               style={{ marginInlineStart: "8px" }}
             >
-              <LogIn size={14} aria-hidden="true" />
-              Sign In
+              <LogIn size={14} aria-hidden="true" className="rtl-flip" />
+              {t.nav.signIn}
             </button>
           )}
         </div>

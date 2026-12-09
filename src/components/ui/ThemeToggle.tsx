@@ -4,9 +4,11 @@ import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 import { Sun, Moon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function ThemeToggle() {
   const { theme, setTheme } = useTheme();
+  const { t } = useI18n();
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -24,7 +26,7 @@ export default function ThemeToggle() {
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className="relative w-9 h-9 rounded-lg flex items-center justify-center border border-(--border-primary) bg-(--bg-secondary) hover:border-(--border-secondary) hover:bg-(--bg-tertiary) transition-all"
-      aria-label="Toggle theme"
+      aria-label={t.nav.toggleTheme}
     >
       <AnimatePresence mode="wait">
         {isDark ? (
