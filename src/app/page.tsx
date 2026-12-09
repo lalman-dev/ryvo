@@ -1,7 +1,17 @@
 import Link from "next/link";
 import { ArrowRight, MapPin, Shield, Zap, Star } from "lucide-react";
+import { getT } from "@/i18n/server";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { t } = await getT();
+  const home = t.home;
+
+  const icons = [
+    <Zap key="zap" size={20} />,
+    <Shield key="shield" size={20} />,
+    <MapPin key="map" size={20} />,
+  ];
+
   return (
     <main
       style={{
@@ -10,7 +20,6 @@ export default function HomePage() {
         minHeight: "100vh",
       }}
     >
-      {/* Hero */}
       <section
         style={{
           position: "relative",
@@ -21,7 +30,6 @@ export default function HomePage() {
           overflow: "hidden",
         }}
       >
-        {/* Glow */}
         <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
           <div
             style={{
@@ -65,7 +73,7 @@ export default function HomePage() {
             }}
           >
             <Star size={11} fill="currentColor" />
-            Premium Vehicle Booking
+            {home.badge}
           </div>
 
           <h1
@@ -78,9 +86,9 @@ export default function HomePage() {
               color: "var(--text-primary)",
             }}
           >
-            Drive anything.
+            {home.heroTitle}
             <br />
-            <span style={{ color: "var(--accent)" }}>Book in seconds.</span>
+            <span style={{ color: "var(--accent)" }}>{home.heroHighlight}</span>
           </h1>
 
           <p
@@ -92,8 +100,7 @@ export default function HomePage() {
               lineHeight: 1.7,
             }}
           >
-            Premium vehicles at your fingertips. From city hatchbacks to luxury
-            sedans — book the right car for every occasion.
+            {home.heroDescription}
           </p>
 
           <div
@@ -121,8 +128,10 @@ export default function HomePage() {
                 transition: "background-color 0.2s",
               }}
             >
-              Browse Fleet <ArrowRight size={16} />
+              {home.browseFleet}
+              <ArrowRight size={16} className="rtl-flip" />
             </Link>
+
             <Link
               href="/login"
               style={{
@@ -139,13 +148,12 @@ export default function HomePage() {
                 transition: "all 0.2s",
               }}
             >
-              Sign in
+              {home.signIn}
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Stats */}
       <section
         style={{
           borderTop: "1px solid var(--border-primary)",
@@ -163,12 +171,8 @@ export default function HomePage() {
             textAlign: "center",
           }}
         >
-          {[
-            { value: "200+", label: "Vehicles Available" },
-            { value: "50K+", label: "Bookings Completed" },
-            { value: "4.9★", label: "Average Rating" },
-          ].map((s) => (
-            <div key={s.label}>
+          {home.stats.map((stat) => (
+            <div key={stat.label}>
               <div
                 style={{
                   fontSize: "32px",
@@ -177,17 +181,16 @@ export default function HomePage() {
                   marginBottom: "4px",
                 }}
               >
-                {s.value}
+                {stat.value}
               </div>
               <div style={{ fontSize: "13px", color: "var(--text-muted)" }}>
-                {s.label}
+                {stat.label}
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Features */}
       <section style={{ padding: "96px 24px" }}>
         <div style={{ maxWidth: "960px", margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: "56px" }}>
@@ -199,7 +202,7 @@ export default function HomePage() {
                 marginBottom: "12px",
               }}
             >
-              Why choose Ryvo?
+              {home.featuresTitle}
             </h2>
             <p
               style={{
@@ -208,7 +211,7 @@ export default function HomePage() {
                 margin: "0 auto",
               }}
             >
-              Built for people who expect more than just a rental.
+              {home.featuresDescription}
             </p>
           </div>
 
@@ -219,25 +222,9 @@ export default function HomePage() {
               gap: "20px",
             }}
           >
-            {[
-              {
-                icon: <Zap size={20} />,
-                title: "Instant Booking",
-                desc: "Confirm your vehicle in under 60 seconds. No paperwork, no waiting.",
-              },
-              {
-                icon: <Shield size={20} />,
-                title: "Fully Insured",
-                desc: "Every vehicle comes with comprehensive coverage. Drive with confidence.",
-              },
-              {
-                icon: <MapPin size={20} />,
-                title: "Flexible Pickup",
-                desc: "Choose your pickup location. We'll have your vehicle ready.",
-              },
-            ].map((f) => (
+            {home.features.map((feature, index) => (
               <div
-                key={f.title}
+                key={feature.title}
                 style={{
                   backgroundColor: "var(--bg-secondary)",
                   border: "1px solid var(--border-primary)",
@@ -260,8 +247,9 @@ export default function HomePage() {
                     color: "var(--accent)",
                   }}
                 >
-                  {f.icon}
+                  {icons[index]}
                 </div>
+
                 <h3
                   style={{
                     fontWeight: 600,
@@ -269,8 +257,9 @@ export default function HomePage() {
                     marginBottom: "8px",
                   }}
                 >
-                  {f.title}
+                  {feature.title}
                 </h3>
+
                 <p
                   style={{
                     fontSize: "14px",
@@ -278,7 +267,7 @@ export default function HomePage() {
                     lineHeight: 1.6,
                   }}
                 >
-                  {f.desc}
+                  {feature.description}
                 </p>
               </div>
             ))}
@@ -286,7 +275,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA */}
       <section style={{ padding: "0 24px 96px" }}>
         <div style={{ maxWidth: "640px", margin: "0 auto" }}>
           <div
@@ -315,6 +303,7 @@ export default function HomePage() {
                 pointerEvents: "none",
               }}
             />
+
             <h2
               style={{
                 fontSize: "32px",
@@ -324,8 +313,9 @@ export default function HomePage() {
                 position: "relative",
               }}
             >
-              Ready to hit the road?
+              {home.ctaTitle}
             </h2>
+
             <p
               style={{
                 color: "var(--text-secondary)",
@@ -333,8 +323,9 @@ export default function HomePage() {
                 position: "relative",
               }}
             >
-              Join thousands of drivers who book smarter with Ryvo.
+              {home.ctaDescription}
             </p>
+
             <Link
               href="/vehicles"
               style={{
@@ -351,13 +342,13 @@ export default function HomePage() {
                 position: "relative",
               }}
             >
-              Browse Fleet <ArrowRight size={16} />
+              {home.browseFleet}
+              <ArrowRight size={16} className="rtl-flip" />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
       <footer
         style={{
           borderTop: "1px solid var(--border-primary)",
@@ -371,13 +362,23 @@ export default function HomePage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "12px",
           }}
         >
-          <span style={{ fontWeight: 700, color: "var(--text-primary)" }}>
+          <span
+            style={{
+              fontWeight: 700,
+              color: "var(--text-primary)",
+              direction: "ltr",
+              unicodeBidi: "isolate",
+            }}
+          >
             ryvo<span style={{ color: "var(--accent)" }}>.</span>
           </span>
+
           <span style={{ fontSize: "13px", color: "var(--text-muted)" }}>
-            © 2026 Ryvo. Built with Next.js & MongoDB.
+            {home.footer}
           </span>
         </div>
       </footer>
