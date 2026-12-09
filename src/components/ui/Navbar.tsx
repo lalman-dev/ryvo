@@ -1,6 +1,6 @@
 "use client";
 
-import { useSession, signIn, signOut } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -93,14 +93,14 @@ export default function Navbar() {
           )}
 
           {status === "unauthenticated" && (
-            <button
-              onClick={() => signIn("google", { callbackUrl: "/vehicles" })}
+            <Link
+              href="/login"
               className="btn-primary"
               style={{ marginInlineStart: "8px" }}
             >
               <LogIn size={14} aria-hidden="true" className="rtl-flip" />
               {t.nav.signIn}
-            </button>
+            </Link>
           )}
         </div>
       </div>
