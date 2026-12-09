@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { t } = useI18n();
+  const copy = t.auth.register;
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -38,11 +40,11 @@ export default function RegisterPage() {
 
   const handleSubmit = async () => {
     if (!form.name || !form.email || !form.password) {
-      setError("All fields are required.");
+      setError(copy.errors.required);
       return;
     }
     if (form.password.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError(copy.errors.passwordLength);
       return;
     }
 
@@ -59,7 +61,17 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Registration failed.");
+        const apiError = String(data.error || "");
+        const translatedError = apiError === "All fields are required"
+          ? copy.errors.required
+          : apiError === "Password must be at least 8 characters"
+            ? copy.errors.passwordLength
+            : apiError === "An account with this email already exists"
+              ? copy.errors.duplicate
+              : apiError === "Something went wrong"
+                ? copy.errors.generic
+                : copy.errors.failed;
+        setError(translatedError);
         return;
       }
 
@@ -76,7 +88,7 @@ export default function RegisterPage() {
         router.push("/login");
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(copy.errors.generic);
     } finally {
       setLoading(false);
     }
@@ -119,7 +131,7 @@ export default function RegisterPage() {
               marginTop: "4px",
             }}
           >
-            Create your account
+            {copy.subtitle}
           </p>
         </div>
 
@@ -140,7 +152,7 @@ export default function RegisterPage() {
               marginBottom: "24px",
             }}
           >
-            Get started
+            {copy.title}
           </h2>
 
           <div
@@ -153,10 +165,10 @@ export default function RegisterPage() {
           >
             {/* Name */}
             <div>
-              <label style={labelStyle}>Full Name</label>
+              <label style={labelStyle}>{copy.name}</label>
               <input
                 type="text"
-                placeholder="Your name"
+                placeholder={copy.namePlaceholder}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 style={inputStyle}
@@ -169,10 +181,10 @@ export default function RegisterPage() {
 
             {/* Email */}
             <div>
-              <label style={labelStyle}>Email</label>
+              <label style={labelStyle}>{copy.email}</label>
               <input
                 type="email"
-                placeholder="you@example.com"
+                placeholder={copy.emailPlaceholder}
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 style={inputStyle}
@@ -185,17 +197,17 @@ export default function RegisterPage() {
 
             {/* Password */}
             <div>
-              <label style={labelStyle}>Password</label>
+              <label style={labelStyle}>{copy.password}</label>
               <div style={{ position: "relative" }}>
                 <input
                   type={showPassword ? "text" : "password"}
-                  placeholder="Min 8 characters"
+                  placeholder={copy.passwordPlaceholder}
                   value={form.password}
                   onChange={(e) =>
                     setForm({ ...form, password: e.target.value })
                   }
                   onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-                  style={{ ...inputStyle, paddingRight: "44px" }}
+                  style={{ ...inputStyle, paddingInlineEnd: "44px" }}
                   onFocus={(e) =>
                     (e.target.style.borderColor = "var(--accent)")
                   }
@@ -208,7 +220,7 @@ export default function RegisterPage() {
                   onClick={() => setShowPassword(!showPassword)}
                   style={{
                     position: "absolute",
-                    right: "12px",
+                    insetInlineEnd: "12px",
                     top: "50%",
                     transform: "translateY(-50%)",
                     background: "none",
@@ -217,6 +229,7 @@ export default function RegisterPage() {
                     cursor: "pointer",
                     padding: "4px",
                   }}
+                  aria-label={showPassword ? t.auth.login.hidePassword : t.auth.login.showPassword}
                 >
                   {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
@@ -272,10 +285,10 @@ export default function RegisterPage() {
             }}
           >
             {loading ? (
-              "Creating account..."
+              copy.submitting
             ) : (
               <>
-                Create Account <ArrowRight size={15} />
+                {copy.submit} <ArrowRight className="rtl-flip" size={15} />
               </>
             )}
           </button>
@@ -303,7 +316,7 @@ export default function RegisterPage() {
                 fontWeight: 500,
               }}
             >
-              or
+              {copy.divider}
             </span>
             <div
               style={{
@@ -358,7 +371,7 @@ export default function RegisterPage() {
                 d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"
               />
             </svg>
-            Continue with Google
+            {copy.google}
           </button>
         </div>
 
@@ -371,7 +384,7 @@ export default function RegisterPage() {
             color: "var(--text-muted)",
           }}
         >
-          Already have an account?{" "}
+          {copy.hasAccount}{" "}
           <Link
             href="/login"
             style={{
@@ -380,7 +393,7 @@ export default function RegisterPage() {
               textDecoration: "none",
             }}
           >
-            Sign in
+            {copy.signIn}
           </Link>
         </p>
       </motion.div>

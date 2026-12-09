@@ -46,6 +46,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
   const router = useRouter();
   const { t, dir } = useI18n();
   const detail = t.vehicleDetail;
+  const description = t.vehicleContent.descriptions[vehicle.name as keyof typeof t.vehicleContent.descriptions] || vehicle.description;
   const vehicleType =
     t.vehicles.types[vehicle.type.toLowerCase() as keyof typeof t.vehicles.types] ??
     vehicle.type;
@@ -293,7 +294,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                     lineHeight: 1.6,
                   }}
                 >
-                  {vehicle.description}
+                  {description}
                 </p>
               </div>
               <div
@@ -418,7 +419,7 @@ export default function VehicleDetailClient({ vehicle }: Props) {
                     }}
                   >
                     <CheckCircle size={12} style={{ color: "var(--accent)" }} />
-                    {f}
+                    {t.vehicleContent.features[f as keyof typeof t.vehicleContent.features] || f}
                   </span>
                 ))}
               </div>

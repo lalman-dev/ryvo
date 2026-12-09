@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useI18n();
+  const copy = t.auth.login;
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -38,7 +40,7 @@ export default function LoginPage() {
 
   const handleSubmit = async () => {
     if (!form.email || !form.password) {
-      setError("Please fill in all fields.");
+      setError(copy.errors.required);
       return;
     }
 
@@ -55,10 +57,10 @@ export default function LoginPage() {
       if (result?.ok) {
         router.push("/vehicles");
       } else {
-        setError("Invalid email or password.");
+        setError(copy.errors.invalid);
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(copy.errors.generic);
     } finally {
       setLoading(false);
     }
@@ -101,7 +103,7 @@ export default function LoginPage() {
               marginTop: "4px",
             }}
           >
-            Sign in to book your vehicle
+            {copy.subtitle}
           </p>
         </div>
 
@@ -122,7 +124,7 @@ export default function LoginPage() {
               marginBottom: "24px",
             }}
           >
-            Welcome back
+            {copy.title}
           </h2>
 
           <div
@@ -135,10 +137,10 @@ export default function LoginPage() {
           >
             {/* Email */}
             <div>
-              <label style={labelStyle}>Email</label>
+              <label style={labelStyle}>{copy.email}</label>
               <input
                 type="email"
-                placeholder="you@example.com"
+                placeholder={copy.emailPlaceholder}
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 style={inputStyle}
@@ -151,17 +153,17 @@ export default function LoginPage() {
 
             {/* Password */}
             <div>
-              <label style={labelStyle}>Password</label>
+              <label style={labelStyle}>{copy.password}</label>
               <div style={{ position: "relative" }}>
                 <input
                   type={showPassword ? "text" : "password"}
-                  placeholder="Your password"
+                  placeholder={copy.passwordPlaceholder}
                   value={form.password}
                   onChange={(e) =>
                     setForm({ ...form, password: e.target.value })
                   }
                   onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-                  style={{ ...inputStyle, paddingRight: "44px" }}
+                  style={{ ...inputStyle, paddingInlineEnd: "44px" }}
                   onFocus={(e) =>
                     (e.target.style.borderColor = "var(--accent)")
                   }
@@ -174,7 +176,7 @@ export default function LoginPage() {
                   onClick={() => setShowPassword(!showPassword)}
                   style={{
                     position: "absolute",
-                    right: "12px",
+                    insetInlineEnd: "12px",
                     top: "50%",
                     transform: "translateY(-50%)",
                     background: "none",
@@ -183,6 +185,7 @@ export default function LoginPage() {
                     cursor: "pointer",
                     padding: "4px",
                   }}
+                  aria-label={showPassword ? copy.hidePassword : copy.showPassword}
                 >
                   {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
@@ -238,10 +241,10 @@ export default function LoginPage() {
             }}
           >
             {loading ? (
-              "Signing in..."
+              copy.submitting
             ) : (
               <>
-                Sign In <ArrowRight size={15} />
+                {copy.submit} <ArrowRight className="rtl-flip" size={15} />
               </>
             )}
           </button>
@@ -269,7 +272,7 @@ export default function LoginPage() {
                 fontWeight: 500,
               }}
             >
-              or
+              {copy.divider}
             </span>
             <div
               style={{
@@ -324,7 +327,7 @@ export default function LoginPage() {
                 d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"
               />
             </svg>
-            Continue with Google
+            {copy.google}
           </button>
 
           <p
@@ -335,7 +338,7 @@ export default function LoginPage() {
               marginTop: "20px",
             }}
           >
-            By signing in you agree to our terms of service
+            {copy.terms}
           </p>
         </div>
 
@@ -348,7 +351,7 @@ export default function LoginPage() {
             color: "var(--text-muted)",
           }}
         >
-          Don&apos;t have an account?{" "}
+          {copy.noAccount}{" "}
           <Link
             href="/register"
             style={{
@@ -357,7 +360,7 @@ export default function LoginPage() {
               textDecoration: "none",
             }}
           >
-            Create one
+            {copy.createAccount}
           </Link>
         </p>
 
@@ -370,7 +373,7 @@ export default function LoginPage() {
               textDecoration: "none",
             }}
           >
-            ← Browse without signing in
+            {copy.browse}
           </Link>
         </p>
       </motion.div>

@@ -4,6 +4,7 @@ import { CheckCircle } from "lucide-react";
 import { connectDB } from "@/lib/db";
 import { Booking } from "@/models/Booking";
 import { auth } from "@/lib/auth";
+import { getT } from "@/i18n/server";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -11,6 +12,8 @@ interface Props {
 
 export default async function BookingSuccessPage({ params }: Props) {
   const { id } = await params;
+  const { t } = await getT();
+  const copy = t.bookings;
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
@@ -54,7 +57,7 @@ export default async function BookingSuccessPage({ params }: Props) {
           <CheckCircle size={48} />
         </div>
         <h1 style={{ fontSize: "22px", fontWeight: 800, marginBottom: "8px" }}>
-          {paid ? "Booking confirmed" : "Payment processing"}
+          {paid ? copy.successTitle : copy.processingTitle}
         </h1>
         <p
           style={{
@@ -65,8 +68,10 @@ export default async function BookingSuccessPage({ params }: Props) {
           }}
         >
           {paid
-            ? `Your booking for ${booking.vehicleId?.name || "your vehicle"} is confirmed. A receipt has been generated for your ${booking.totalDays} day rental.`
-            : "We're still confirming your payment with Stripe. This page will update once it's done — check My Bookings shortly."}
+            ? copy.paidMessage
+                .replace("{vehicle}", booking.vehicleId?.name || copy.vehicleFallback)
+                .replace("{days}", String(booking.totalDays))
+            : copy.processingMessage}
         </p>
         <Link
           href="/bookings"
@@ -81,7 +86,7 @@ export default async function BookingSuccessPage({ params }: Props) {
             textDecoration: "none",
           }}
         >
-          View My Bookings
+          {copy.viewBookings}
         </Link>
       </div>
     </main>

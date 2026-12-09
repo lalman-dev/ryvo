@@ -25,6 +25,7 @@ const TYPE_COLORS: Record<string, string> = {
 export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
   const { t } = useI18n();
   const accentColor = TYPE_COLORS[vehicle.type] || "var(--accent)";
+  const description = t.vehicleContent.descriptions[vehicle.name as keyof typeof t.vehicleContent.descriptions] || vehicle.description;
 
   return (
     <motion.div
@@ -131,7 +132,7 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
             overflow: "hidden",
           }}
         >
-          {vehicle.description}
+          {description}
         </p>
 
         {/* Specs row */}
@@ -189,7 +190,7 @@ export default function VehicleCard({ vehicle, index }: VehicleCardProps) {
                 borderRadius: "6px",
               }}
             >
-              {f}
+              {t.vehicleContent.features[f as keyof typeof t.vehicleContent.features] || f}
             </span>
           ))}
           {vehicle.features.length > 3 && (

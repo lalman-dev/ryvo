@@ -13,24 +13,22 @@ import {
   Car,
 } from "lucide-react";
 import { Booking } from "@/types";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const STATUS_CONFIG = {
   confirmed: {
-    label: "Confirmed",
     icon: <CheckCircle size={13} />,
     color: "#22C55E",
     bg: "rgba(34,197,94,0.08)",
     border: "rgba(34,197,94,0.2)",
   },
   pending: {
-    label: "Pending",
     icon: <Clock size={13} />,
     color: "#FBBF24",
     bg: "rgba(251,191,36,0.08)",
     border: "rgba(251,191,36,0.2)",
   },
   cancelled: {
-    label: "Cancelled",
     icon: <XCircle size={13} />,
     color: "#F87171",
     bg: "rgba(248,113,113,0.08)",
@@ -39,6 +37,16 @@ const STATUS_CONFIG = {
 };
 
 export default function BookingsContent() {
+  const { t, locale } = useI18n();
+  const copy = t.bookings;
+  const pickupLocations: Record<string, string> = {
+    "Dubai International Airport": t.vehicleDetail.locations.dubaiAirport,
+    "Abu Dhabi Airport": t.vehicleDetail.locations.abuDhabiAirport,
+    "Downtown Dubai": t.vehicleDetail.locations.downtownDubai,
+    "Dubai Marina": t.vehicleDetail.locations.dubaiMarina,
+    "Abu Dhabi City Centre": t.vehicleDetail.locations.abuDhabiCity,
+    Sharjah: t.vehicleDetail.locations.sharjah,
+  };
   const router = useRouter();
   const searchParams = useSearchParams();
   const success = searchParams.get("success");
@@ -58,16 +66,16 @@ export default function BookingsContent() {
         const data = await res.json();
         setBookings(data.bookings || []);
       } catch {
-        setError("Failed to load bookings.");
+        setError(copy.loadError);
       } finally {
         setLoading(false);
       }
     }
     fetchBookings();
-  }, [router]);
+  }, [router, copy.loadError]);
 
   const formatDate = (dateStr: string) =>
-    new Date(dateStr).toLocaleDateString("en-AE", {
+    new Date(dateStr).toLocaleDateString(locale === "ar" ? "ar-AE-u-nu-latn" : "en-AE", {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -108,7 +116,7 @@ export default function BookingsContent() {
               <p
                 style={{ fontWeight: 600, fontSize: "14px", color: "#22C55E" }}
               >
-                Booking confirmed!
+                {copy.confirmedBanner}
               </p>
               <p
                 style={{
@@ -118,7 +126,7 @@ export default function BookingsContent() {
                   marginTop: "2px",
                 }}
               >
-                Your vehicle has been reserved successfully.
+                {copy.reservedMessage}
               </p>
             </div>
           </motion.div>
@@ -135,12 +143,12 @@ export default function BookingsContent() {
               letterSpacing: "-0.02em",
             }}
           >
-            My Bookings
+            {copy.title}
           </h1>
           <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>
             {loading
-              ? "Loading..."
-              : `${bookings.length} booking${bookings.length !== 1 ? "s" : ""}`}
+              ? copy.loading
+              : `${bookings.length} ${bookings.length === 1 ? copy.booking : copy.bookings}`}
           </p>
         </div>
 
@@ -196,7 +204,7 @@ export default function BookingsContent() {
                 marginBottom: "6px",
               }}
             >
-              No bookings yet
+              {copy.emptyTitle}
             </p>
             <p
               style={{
@@ -205,7 +213,7 @@ export default function BookingsContent() {
                 marginBottom: "24px",
               }}
             >
-              Find your perfect vehicle and book it in seconds
+              {copy.emptyDescription}
             </p>
             <button
               onClick={() => router.push("/vehicles")}
@@ -227,7 +235,7 @@ export default function BookingsContent() {
                 (e.currentTarget.style.backgroundColor = "var(--accent)")
               }
             >
-              Browse Vehicles
+              {copy.browseVehicles}
             </button>
           </div>
         ) : (
@@ -240,7 +248,10 @@ export default function BookingsContent() {
                 image: string;
                 type: string;
               };
-              const status = STATUS_CONFIG[booking.status];
+              const status = {
+                ...STATUS_CONFIG[booking.status],
+                label: copy.status[booking.status],
+              };
 
               return (
                 <motion.div
@@ -314,7 +325,7 @@ export default function BookingsContent() {
                               marginBottom: "2px",
                             }}
                           >
-                            {vehicle?.name || "Vehicle"}
+                            {vehicle?.name || copy.vehicleFallback}
                           </h3>
                           <span
                             style={{
@@ -323,7 +334,9 @@ export default function BookingsContent() {
                               textTransform: "capitalize",
                             }}
                           >
-                            {vehicle?.type}
+                            {vehicle?.type
+                              ? t.vehicles.types[vehicle.type as keyof typeof t.vehicles.types] || vehicle.type
+                              : ""}
                           </span>
                         </div>
                         {/* Status badge */}
@@ -377,7 +390,7 @@ export default function BookingsContent() {
                           }}
                         >
                           <MapPin size={12} />
-                          {booking.pickupLocation}
+                          {pickupLocations[booking.pickupLocation] || booking.pickupLocation}
                         </span>
                       </div>
                     </div>
@@ -400,8 +413,7 @@ export default function BookingsContent() {
                           marginTop: "2px",
                         }}
                       >
-                        {booking.totalDays} day
-                        {booking.totalDays > 1 ? "s" : ""}
+                        {booking.totalDays} {booking.totalDays > 1 ? copy.days : copy.day}
                       </div>
                     </div>
                   </div>
