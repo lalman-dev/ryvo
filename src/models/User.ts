@@ -7,6 +7,7 @@ export interface IUser {
   password?: string;
   image?: string;
   provider: "google" | "credentials";
+  favorites?: mongoose.Types.ObjectId[];
   createdAt: Date;
 }
 
@@ -16,6 +17,7 @@ const UserSchema = new Schema<IUser>(
     email: { type: String, required: true, unique: true },
     password: { type: String },
     image: { type: String },
+    favorites: [{ type: Schema.Types.ObjectId, ref: "Vehicle" }],
     provider: {
       type: String,
       enum: ["google", "credentials"],

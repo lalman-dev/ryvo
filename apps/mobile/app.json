@@ -1,0 +1,73 @@
+{
+  "expo": {
+    "name": "Ryvo",
+    "slug": "ryvo",
+    "scheme": "ryvo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lalman.ryvo"
+    },
+    "android": {
+      "package": "com.lalman.ryvo",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0B0B0C"
+      }
+    },
+    "experiments": {
+      "typedRoutes": true
+    },
+    "icon": "./assets/icon.png",
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "backgroundColor": "#0B0B0C",
+          "imageWidth": 200,
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-router",
+      [
+        "expo-secure-store",
+        {}
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "dynamic"
+          }
+        }
+      ],
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.lalman.ryvo",
+          "enableGooglePay": true
+        }
+      ],
+      "./plugins/withStripeTapAndPayFix"
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "d7f5df85-3c29-40dc-a37e-05834e0d95e6"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/d7f5df85-3c29-40dc-a37e-05834e0d95e6"
+    }
+  }
+}

@@ -11,6 +11,7 @@ export interface IBooking {
   status: "pending" | "confirmed" | "cancelled";
   paymentStatus: "pending" | "paid" | "failed";
   stripeSessionId?: string;
+  stripePaymentIntentId?: string;
   pickupLocation: string;
   /** End of the unpaid hold on the dates. Absent on legacy bookings. */
   expiresAt?: Date;
@@ -36,6 +37,7 @@ const BookingSchema = new Schema<IBooking>(
       default: "pending",
     },
     stripeSessionId: { type: String },
+    stripePaymentIntentId: { type: String },
     pickupLocation: { type: String, required: true },
     expiresAt: { type: Date },
   },

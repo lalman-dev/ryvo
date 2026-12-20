@@ -41,3 +41,20 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+
+# Expo / React Native
+.expo/
+apps/mobile/.expo/
+apps/mobile/node_modules/
+apps/mobile/android/
+apps/mobile/ios/
+
+# mobile app, build output, backups, OS files
+node_modules/
+/apps/mobile/dist/
+/apps/mobile/.expo/
+*.backup-*
+*.apk
+*.aab
+.DS_Store
+*.tsbuildinfo

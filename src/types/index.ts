@@ -1,13 +1,14 @@
 export interface Vehicle {
   _id: string;
   name: string;
-  type: "sedan" | "suv" | "hatchback" | "luxury";
+  type: "sedan" | "suv" | "hatchback" | "luxury" | "van" | "truck" | "bike";
   description: string;
   pricePerDay: number;
   seats: number;
   transmission: "manual" | "automatic";
-  fuel: "petrol" | "diesel" | "electric";
+  fuel: "petrol" | "diesel" | "electric" | "hybrid";
   image: string;
+  images?: string[];
   available: boolean;
   features: string[];
 }
@@ -21,6 +22,7 @@ export interface Booking {
   totalDays: number;
   totalPrice: number;
   status: "pending" | "confirmed" | "cancelled";
+  paymentStatus?: "pending" | "paid" | "failed";
   pickupLocation: string;
   createdAt: string;
 }

@@ -10,6 +10,7 @@ export interface IVehicle {
   transmission: "manual" | "automatic";
   fuel: "petrol" | "diesel" | "electric" | "hybrid";
   image: string;
+  images?: string[];
   available: boolean;
   features: string[];
   createdAt: Date;
@@ -37,6 +38,7 @@ const VehicleSchema = new Schema<IVehicle>(
       required: true,
     },
     image: { type: String, required: true },
+    images: { type: [String], default: [] },
     available: { type: Boolean, default: true },
     features: [{ type: String }],
   },
