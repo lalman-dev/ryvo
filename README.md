@@ -179,7 +179,7 @@ Copy the printed `whsec_...` value into `STRIPE_WEBHOOK_SECRET`.
 
 ```bash
 npm run dev
-# then visit http://localhost:3000/api/seed
+# then seed (POST only): curl -X POST http://localhost:3000/api/seed
 ```
 
 **7. Run the development server**

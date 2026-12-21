@@ -1,12 +1,25 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
 import { seedVehicles } from "@/lib/seed";
 
-export async function GET() {
-  if (
-    process.env.NODE_ENV === "production" &&
-    process.env.ALLOW_SEED !== "true"
-  ) {
-    return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+const safeEqual = (a: string, b: string) => {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+};
+
+// POST (not GET): this changes data, so links and crawlers must not trigger it.
+export async function POST(req: NextRequest) {
+  if (process.env.NODE_ENV === "production") {
+    const secret = process.env.SEED_SECRET;
+    const provided = req.headers.get("x-seed-secret") ?? "";
+    if (
+      process.env.ALLOW_SEED !== "true" ||
+      !secret ||
+      !safeEqual(provided, secret)
+    ) {
+      return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+    }
   }
 
   try {
@@ -14,6 +27,6 @@ export async function GET() {
     return NextResponse.json({ message: "Database seeded successfully" });
   } catch (error) {
     console.error("SEED ERROR:", error);
-    return NextResponse.json({ error: String(error) }, { status: 500 });
+    return NextResponse.json({ error: "Seeding failed" }, { status: 500 });
   }
 }

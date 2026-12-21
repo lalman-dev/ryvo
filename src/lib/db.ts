@@ -22,9 +22,13 @@ export async function connectDB() {
   if (cached.conn) return cached.conn;
 
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI, {
-      bufferCommands: false,
-    });
+    cached.promise = mongoose
+      .connect(MONGODB_URI, { bufferCommands: false })
+      .catch((error) => {
+        // Don't cache a failed attempt, or every later request fails too.
+        cached.promise = null;
+        throw error;
+      });
   }
 
   cached.conn = await cached.promise;
