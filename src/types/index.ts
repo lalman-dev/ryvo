@@ -22,7 +22,7 @@ export interface Booking {
   totalDays: number;
   totalPrice: number;
   status: "pending" | "confirmed" | "cancelled";
-  paymentStatus?: "pending" | "paid" | "failed";
+  paymentStatus?: "pending" | "paid" | "failed" | "refunded";
   pickupLocation: string;
   createdAt: string;
 }
