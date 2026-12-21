@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 
-const { auth, findById, create, exists, updateOne, vehicleFindById } = vi.hoisted(
+const { auth, findById, create, exists, updateOne, vehicleFindById, findOneAndUpdate, refundsCreate } = vi.hoisted(
   () => ({
     auth: vi.fn(),
     findById: vi.fn(),
@@ -9,13 +9,22 @@ const { auth, findById, create, exists, updateOne, vehicleFindById } = vi.hoiste
     exists: vi.fn(),
     updateOne: vi.fn(),
     vehicleFindById: vi.fn(),
+    findOneAndUpdate: vi.fn(),
+    refundsCreate: vi.fn(),
   }),
 );
 
 vi.mock("@/lib/db", () => ({ connectDB: vi.fn() }));
+vi.mock("@/lib/stripe", () => ({
+  stripe: {
+    refunds: { create: refundsCreate },
+    checkout: { sessions: { expire: vi.fn(), retrieve: vi.fn() } },
+    paymentIntents: { cancel: vi.fn() },
+  },
+}));
 vi.mock("@/lib/auth", () => ({ auth }));
 vi.mock("@/models/Booking", () => ({
-  Booking: { findById, create, exists, updateOne },
+  Booking: { findById, create, exists, updateOne, findOneAndUpdate },
 }));
 vi.mock("@/models/Vehicle", () => ({
   Vehicle: { findById: (id: string) => ({ lean: () => vehicleFindById(id) }) },
@@ -39,7 +48,7 @@ const post = (body: unknown) =>
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 const patch = () => new NextRequest("http://localhost/api/bookings/b1", { method: "PATCH" });
-const ctx = { params: Promise.resolve({ id: "b1" }) };
+const ctx = { params: Promise.resolve({ id: "64b0000000000000000000b1" }) };
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -159,9 +168,20 @@ describe("POST /api/bookings", () => {
 });
 
 describe("PATCH /api/bookings/[id] (cancel)", () => {
+  const future = new Date("2099-01-01T00:00:00.000Z");
+  const mine = (o: Record<string, unknown> = {}) => ({
+    _id: "b1", userId: "u1", status: "pending", paymentStatus: "pending", startDate: future, ...o,
+  });
+
   it("requires authentication", async () => {
     auth.mockResolvedValue(null);
     expect((await PATCH(patch(), ctx)).status).toBe(401);
+  });
+
+  it("rejects a malformed booking id", async () => {
+    auth.mockResolvedValue({ user: { id: "u1" } });
+    const res = await PATCH(patch(), { params: Promise.resolve({ id: "nope" }) });
+    expect(res.status).toBe(400);
   });
 
   it("returns 404 for an unknown booking", async () => {
@@ -172,26 +192,37 @@ describe("PATCH /api/bookings/[id] (cancel)", () => {
 
   it("refuses to cancel another user's booking", async () => {
     auth.mockResolvedValue({ user: { id: "u1" } });
-    const save = vi.fn();
-    findById.mockResolvedValue({ userId: "someone-else", status: "pending", save });
+    findById.mockResolvedValue(mine({ userId: "someone-else" }));
     expect((await PATCH(patch(), ctx)).status).toBe(403);
-    expect(save).not.toHaveBeenCalled();
+    expect(findOneAndUpdate).not.toHaveBeenCalled();
   });
 
-  it("cancels the owner's booking", async () => {
+  it("cancels an unpaid booking without refunding", async () => {
     auth.mockResolvedValue({ user: { id: "u1" } });
-    const save = vi.fn();
-    const booking = { userId: "u1", status: "pending", save };
-    findById.mockResolvedValue(booking);
-    const res = await PATCH(patch(), ctx);
-    expect(res.status).toBe(200);
-    expect(booking.status).toBe("cancelled");
-    expect(save).toHaveBeenCalledOnce();
+    findById.mockResolvedValue(mine());
+    findOneAndUpdate.mockResolvedValue(mine({ status: "cancelled" }));
+    expect((await PATCH(patch(), ctx)).status).toBe(200);
+    expect(refundsCreate).not.toHaveBeenCalled();
+  });
+
+  it("refunds a paid booking before cancelling it", async () => {
+    auth.mockResolvedValue({ user: { id: "u1" } });
+    findById.mockResolvedValue(mine({ paymentStatus: "paid", stripePaymentIntentId: "pi_1" }));
+    findOneAndUpdate.mockResolvedValue(mine({ status: "cancelled", paymentStatus: "refunded" }));
+    expect((await PATCH(patch(), ctx)).status).toBe(200);
+    expect(refundsCreate).toHaveBeenCalledWith({ payment_intent: "pi_1" }, { idempotencyKey: "ryvo-refund-pi_1" });
+  });
+
+  it("does not cancel a paid rental that has already started", async () => {
+    auth.mockResolvedValue({ user: { id: "u1" } });
+    findById.mockResolvedValue(mine({ paymentStatus: "paid", stripePaymentIntentId: "pi_1", startDate: new Date("2000-01-01") }));
+    expect((await PATCH(patch(), ctx)).status).toBe(409);
+    expect(refundsCreate).not.toHaveBeenCalled();
   });
 
   it("rejects cancelling an already cancelled booking", async () => {
     auth.mockResolvedValue({ user: { id: "u1" } });
-    findById.mockResolvedValue({ userId: "u1", status: "cancelled", save: vi.fn() });
-    expect((await PATCH(patch(), ctx)).status).toBe(400);
+    findById.mockResolvedValue(mine({ status: "cancelled" }));
+    expect((await PATCH(patch(), ctx)).status).toBe(409);
   });
 });

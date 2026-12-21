@@ -101,8 +101,22 @@ export async function POST(req: NextRequest) {
         "DATES_UNAVAILABLE",
       );
     }
+    // Reuse a still-open session so one booking never has two payable sessions.
+    if (booking.stripeSessionId) {
+      try {
+        const existing = await stripe.checkout.sessions.retrieve(
+          booking.stripeSessionId,
+        );
+        if (existing.status === "open" && existing.url) {
+          return NextResponse.json({ url: existing.url });
+        }
+      } catch {
+        /* unknown or expired session: create a fresh one */
+      }
+    }
     const sessionExpiresAt = Math.floor(now.getTime() / 1000) + SESSION_MINUTES * 60;
     booking.expiresAt = holdExpiry(new Date(sessionExpiresAt * 1000), 1);
+    booking.paymentStatus = "pending";
     await booking.save();
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";

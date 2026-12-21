@@ -9,7 +9,7 @@ export interface IBooking {
   totalDays: number;
   totalPrice: number;
   status: "pending" | "confirmed" | "cancelled";
-  paymentStatus: "pending" | "paid" | "failed";
+  paymentStatus: "pending" | "paid" | "failed" | "refunded";
   stripeSessionId?: string;
   stripePaymentIntentId?: string;
   pickupLocation: string;
@@ -33,7 +33,7 @@ const BookingSchema = new Schema<IBooking>(
     },
     paymentStatus: {
       type: String,
-      enum: ["pending", "paid", "failed"],
+      enum: ["pending", "paid", "failed", "refunded"],
       default: "pending",
     },
     stripeSessionId: { type: String },
