@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { connectDB } from "@/lib/db";
 import { Booking } from "@/models/Booking";
-import { auth } from "@/lib/auth";
+import { getRequestUserId } from "@/lib/mobile-auth";
 import { apiError, OBJECT_ID_PATTERN } from "@/lib/http";
 import {
   computeTotalPrice,
@@ -20,8 +20,8 @@ const SESSION_MINUTES = HOLD_MINUTES + 1;
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await auth();
-    if (!session?.user?.id) {
+    const userId = await getRequestUserId(req);
+    if (!userId) {
       return apiError(401, "Unauthorised", "UNAUTHORISED");
     }
 
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
     if (!booking) {
       return apiError(404, "Booking not found", "BOOKING_NOT_FOUND");
     }
-    if (booking.userId !== session.user.id) {
+    if (booking.userId !== userId) {
       return apiError(403, "Unauthorised", "FORBIDDEN");
     }
     if (booking.paymentStatus === "paid") {

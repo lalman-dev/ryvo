@@ -214,6 +214,12 @@ Open [http://localhost:3000](http://localhost:3000) 🎉
 
 ---
 
+## 📱 Mobile app (Android first, iOS ready)
+
+The Expo React Native application lives in [`apps/mobile`](./apps/mobile). It is a separate app and does not replace the Next.js website. See [apps/mobile/README.md](./apps/mobile/README.md) for setup, backend requirements, and build instructions.
+
+The mobile client uses the existing vehicle and booking APIs, with native bearer-token authentication and Stripe PaymentSheet support added alongside the existing web Auth.js and Stripe Checkout flows.
+
 ## 🐳 Run with Docker
 
 ```bash

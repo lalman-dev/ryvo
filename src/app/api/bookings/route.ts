@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Booking } from "@/models/Booking";
 import { Vehicle } from "@/models/Vehicle";
-import { auth } from "@/lib/auth";
+import { getRequestUserId } from "@/lib/mobile-auth";
 import { apiError, OBJECT_ID_PATTERN } from "@/lib/http";
 import {
   computeTotalPrice,
@@ -15,8 +15,8 @@ const MAX_LOCATION_LENGTH = 200;
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await auth();
-    if (!session?.user?.id) {
+    const userId = await getRequestUserId(req);
+    if (!userId) {
       return apiError(401, "You must be signed in to book a vehicle", "UNAUTHORISED");
     }
 
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
     }
 
     const booking = await Booking.create({
-      userId: session.user.id,
+      userId,
       vehicleId,
       startDate: start,
       endDate: end,
@@ -113,17 +113,17 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const session = await auth();
+    const userId = await getRequestUserId(req);
 
-    if (!session?.user?.id) {
+    if (!userId) {
       return apiError(401, "Unauthorised", "UNAUTHORISED");
     }
 
     await connectDB();
 
-    const bookings = await Booking.find({ userId: session.user.id })
+    const bookings = await Booking.find({ userId })
       .populate("vehicleId")
       .sort({ createdAt: -1 });
 
